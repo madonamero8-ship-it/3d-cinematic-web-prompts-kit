@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>04 · مجلة آفاق الذكاء — Arabic Editorial Magazine</title>
+  <style>
+    :root {
+      --bg: #0d0b09;
+      --surface: rgba(26, 22, 18, 0.78);
+      --text: #f5efe6;
+      --muted: #b9ae9e;
+      --gold: #d9a441;
+      --border: rgba(217, 164, 65, 0.28);
+      --cover-bg: linear-gradient(155deg, #1b1610 0%, #0d0b09 55%, #2a1f0e 100%);
+    }
+
+    body.theme-sepia {
+      --bg: #f4ead8;
+      --surface: rgba(255, 250, 240, 0.85);
+      --text: #221a12;
+      --muted: #675846;
+      --gold: #9a6714;
+      --border: rgba(154, 103, 20, 0.28);
+      --cover-bg: linear-gradient(155deg, #2b2116 0%, #15100b 100%);
+    }
+
+    body.theme-ivory {
+      --bg: #fbfaf7;
+      --surface: rgba(255, 255, 255, 0.92);
+      --text: #111827;
+      --muted: #4b5563;
+      --gold: #b45309;
+      --border: rgba(17, 24, 39, 0.14);
+      --cover-bg: linear-gradient(155deg, #111827 0%, #1e293b 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Cairo", "Tajawal", "Geeza Pro", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      transition: background 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(270deg, var(--gold), #f5d07a);
+      z-index: 100;
+      transition: width 0.1s linear;
+    }
+
+    #calligraphy-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.38;
+      z-index: 0;
+    }
+
+    .masthead {
+      position: relative;
+      z-index: 10;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .mag-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mag-brand span {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .mag-brand strong {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .theme-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .pill.active, .pill:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .hero-spread {
+      position: relative;
+      z-index: 5;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 54px 28px 46px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 54px;
+      align-items: center;
+    }
+
+    .issue-tag {
+      display: inline-block;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.85rem;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 4px;
+      margin-bottom: 18px;
+    }
+
+    .hero-spread h1 {
+      font-size: clamp(2.2rem, 4.6vw, 3.85rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 20px;
+    }
+
+    .hero-spread .dek {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 48ch;
+    }
+
+    .chapter-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chapter-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .chapter-btn.active {
+      background: var(--gold);
+      color: #0d0b09;
+      border-color: var(--gold);
+    }
+
+    .cover-stage {
+      perspective: 1100px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .cover-card {
+      width: 340px;
+      height: 465px;
+      border-radius: 22px;
+      background: var(--cover-bg);
+      color: #f5efe6;
+      border: 1.5px solid rgba(217, 164, 65, 0.55);
+      padding: 28px;
+      position: relative;
+      transform-style: preserve-3d;
+      box-shadow: 0 32px 75px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: transform 0.12s ease-out;
+    }
+
+    .cover-sheen {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 20%, rgba(217, 164, 65, 0.28), transparent 60%);
+      pointer-events: none;
+    }
+
+    .cover-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #f3c86c;
+      letter-spacing: 0.08em;
+      transform: translateZ(26px);
+    }
+
+    .cover-center {
+      text-align: center;
+      transform: translateZ(42px);
+    }
+
+    .cover-ornament {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      border: 2px solid rgba(217, 164, 65, 0.75);
+      display: grid;
+      place-items: center;
+      font-size: 2.3rem;
+      color: #f3c86c;
+      box-shadow: 0 0 42px rgba(217, 164, 65, 0.26), inset 0 0 22px rgba(217, 164, 65, 0.2);
+    }
+
+    .cover-center h2 { font-size: 1.9rem; font-weight: 900; line-height: 1.3; margin-bottom: 8px; }
+    .cover-center p { font-size: 0.9rem; color: #d6cbb9; }
+
+    .cover-bottom {
+      border-top: 1px solid rgba(217, 164, 65, 0.35);
+      padding-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: #d6cbb9;
+      transform: translateZ(22px);
+    }
+
+    .editorial-body {
+      position: relative;
+      z-index: 5;
+      max-width: 1020px;
+      margin: 0 auto 72px;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .article-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      backdrop-filter: blur(16px);
+    }
+
+    .article-card h3 {
+      font-size: 1.65rem;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .article-card p {
+      font-size: 1.08rem;
+      margin-bottom: 18px;
+    }
+
+    .dropcap::first-letter {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .pull-quote {
+      border-right: 4px solid var(--gold);
+      padding: 18px 22px;
+      margin: 26px 0;
+      background: rgba(217, 164, 65, 0.08);
+      border-radius: 14px 0 0 14px;
+      font-size: 1.24rem;
+      font-weight: 800;
+      line-height: 1.7;
+    }
+
+    .sidebar-notes {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .note-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(14px);
+    }
+
+    .note-box h4 { color: var(--gold); font-size: 1rem; margin-bottom: 10px; }
+    .note-box p { font-size: 0.92rem; color: var(--muted); }
+
+    @media (max-width: 960px) {
+      .hero-spread, .editorial-body { grid-template-columns: 1fr; }
+      .cover-card { width: 100%; max-width: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-bar" id="progress-bar"></div>
+  <canvas id="calligraphy-canvas" aria-hidden="true"></canvas>
+
+  <header class="masthead">
+    <div class="mag-brand">
+      <span>العدد السادس والعشرون · إصدار الذكاء الاصطناعي العربي</span>
+      <strong>مجلة آفاق الذكاء</strong>
+    </div>
+    <div class="theme-pills" role="group" aria-label="أنماط القراءة">
+      <button class="pill active" data-theme="dark" type="button">🌙 أوبسيديان</button>
+      <button class="pill" data-theme="sepia" type="button">📜 سيبيا دافئ</button>
+      <button class="pill" data-theme="ivory" type="button">☀️ عاجي ناصع</button>
+      <a class="pill" href="../index.html">العودة للمعرض ←</a>
+    </div>
+  </header>
+
+  <section class="hero-spread">
+    <div>
+      <div class="issue-tag">ملف الغلاف الخاص · التصميم والذكاء الاصطناعي</div>
+      <h1>هندسة الجمال العربي في عصر الواجهات ثلاثية الأبعاد</h1>
+      <p class="dek">
+        كيف نحول اللغة العربية وتقاليد الخط الكلاسيكي إلى تجارب رقمية سينمائية فاخرة تنبض بالحركة والوضوح والهوية الثقافية الأصيلة؟
+      </p>
+      <div class="chapter-tabs" role="tablist">
+        <button class="chapter-btn active" data-chapter="0" type="button">١. فلسفة التصميم العربي</button>
+        <button class="chapter-btn" data-chapter="1" type="button">٢. الذكاء التوليدي بالشرق الأوسط</button>
+        <button class="chapter-btn" data-chapter="2" type="button">٣. مستقبل الوكلاء الأذكياء</button>
+      </div>
+    </div>
+
+    <div class="cover-stage">
+      <article class="cover-card" id="cover-card" aria-label="غلاف المجلة ثلاثي الأبعاد">
+        <div class="cover-sheen" id="cover-sheen"></div>
+        <div class="cover-top">
+          <span>آفاق · ٢٠٢٦</span>
+          <span>نسخة تفاعلية 3D</span>
+        </div>
+        <div class="cover-center">
+          <div class="cover-ornament">ض</div>
+          <h2>عصر الوكلاء<br />الذاتيين</h2>
+          <p>إشراف: م. إبراهيم الغزالي</p>
+        </div>
+        <div class="cover-bottom">
+          <span>Learn AI Academy</span>
+          <span>tantajobs.com</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <main class="editorial-body">
+    <article class="article-card" id="article-content"></article>
+    <aside class="sidebar-notes">
+      <div class="note-box">
+        <h4>بطاقة العدد</h4>
+        <p>تجربة تحريرية كاملة باتجاه RTL تجمع بين الإيقاع الطباعي المريح والعمق البصري ثلاثي الأبعاد وتأثير الماوس الحركي.</p>
+      </div>
+      <div class="note-box">
+        <h4>عن الكاتب</h4>
+        <p><strong>م. إبراهيم الغزالي</strong> — قائد حلول الذكاء الاصطناعي في مجموعة العربي ومؤسس أكاديمية Learn AI Academy.</p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const chapters = [
+      {
+        title: '١. فلسفة التصميم العربي الحديث وتناغم الفراغ',
+        p1: 'ليست تجربة المستخدم العربية مجرد ترجمة حرفية للواجهات الغربية مع عكس الاتجاه إلى اليمين؛ بل هي حوار بصري متكامل بين هندسة الحرف العربي وإيقاع الفراغ والضوء.',
+        quote: '«حين تحترم الواجهة الرقمية إيقاع الحرف العربي، يتحول النص من مجرد معلومات إلى تجربة ثقافية فاخرة.»',
+        p2: 'عند دمج الطبقات الزجاجية الشفافة والعمق ثلاثي الأبعاد بحساسية متوازنة، تكتسب المقالات الطويلة جاذبية بصرية دون أن تُرهق عين القارئ. جرّب التبديل بين أنماط الحبر الثلاثة بالأعلى لملاحظة استجابة التباين فوراً.'
+      },
+      {
+        title: '٢. نهضة الذكاء الاصطناعي التوليدي في مصر والخليج',
+        p1: 'تشهد المؤسسات في مصر والمملكة العربية السعودية والإمارات تحولاً متسارعاً من مجرد التجريب إلى بناء أنظمة إنتاجية متكاملة تعالج الفواتير والوثائق العربية وتخدم ملايين العملاء لحظياً.',
+        quote: '«الفرق بين نموذج استعراضي ونظام مؤسسي ناجح هو دقة المعالجة العربية وتكاملها مع أنظمة ERP.»',
+        p2: 'توفر النماذج الحديثة وأدوات الأتمتة المفتوحة فرصة ذهبية للمهندسين العرب لبناء منتجات عالمية الجودة تخاطب احتياجات السوق المحلي وتنافس في الأسواق الدولية.'
+      },
+      {
+        title: '٣. من البرومبت الواحد إلى فرق الوكلاء المتعاونة',
+        p1: 'يتجه تطوير البرمجيات والتصميم اليوم نحو بنية الوكلاء المتخصصين: وكيل يحلل البيانات، وآخر يصمم التجربة التفاعلية، وثالث يختبر الجودة والأمان قبل النشر.',
+        quote: '«هندسة البرومبتات السينمائية تختصر أسابيع من النمذجة الأولية إلى دقائق من الإبداع المركز.»',
+        p2: 'عبر توحيد قوالب برومبتات واضحة ومجربة باللغتين العربية والإنجليزية، يتمكن أي مطور من إنتاج واجهات ثلاثية الأبعاد قابلة للتشغيل الفوري وبأعلى معايير الأداء.'
+      }
+    ];
+
+    const articleEl = document.getElementById('article-content');
+    function renderChapter(idx) {
+      const ch = chapters[idx];
+      articleEl.innerHTML = `
+        <h3>${ch.title}</h3>
+        <p class="dropcap">${ch.p1}</p>
+        <blockquote class="pull-quote">${ch.quote}</blockquote>
+        <p>${ch.p2}</p>
+      `;
+    }
+    renderChapter(0);
+
+    document.querySelectorAll('.chapter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chapter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderChapter(Number(btn.dataset.chapter));
+      });
+    });
+
+    document.querySelectorAll('.pill[data-theme]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.pill[data-theme]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.classList.remove('theme-sepia', 'theme-ivory');
+        if (btn.dataset.theme === 'sepia') document.body.classList.add('theme-sepia');
+        if (btn.dataset.theme === 'ivory') document.body.classList.add('theme-ivory');
+      });
+    });
+
+    // 3D cover tilt + sheen tracking
+    const cover = document.getElementById('cover-card');
+    const sheen = document.getElementById('cover-sheen');
+    cover.addEventListener('pointermove', (e) => {
+      const rect = cover.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - y) * 20;
+      const ry = (x - 0.5) * 22;
+      cover.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg)`;
+      sheen.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(217, 164, 65, 0.42), transparent 62%)`;
+    });
+    cover.addEventListener('pointerleave', () => {
+      cover.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    // Scroll reading progress
+    window.addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      document.getElementById('progress-bar').style.width = `${Math.min(100, pct)}%`;
+    });
+
+    // Ambient flowing Arabic calligraphy ribbon canvas
+    const canvas = document.getElementById('calligraphy-canvas');
+    const ctx = canvas.getContext('2d');
+    let t = 0;
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawWave() {
+      t += 0.008;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        for (let x = 0; x <= canvas.width; x += 24) {
+          const y = canvas.height * (0.22 + i * 0.18)
+            + Math.sin(x * 0.003 + t + i * 1.1) * 55
+            + Math.cos(x * 0.006 - t * 0.7) * 22;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(217, 164, 65, 0.32)';
+        ctx.lineWidth = i === 1 ? 3 : 1.4;
+        ctx.stroke();
+      }
+      requestAnimationFrame(drawWave);
+    }
+    drawWave();
+  </script>
+</body>
+</html>

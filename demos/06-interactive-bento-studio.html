@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06 · Interactive Bento Studio | 3D Cinematic Web Prompts Kit</title>
+  <style>
+    :root {
+      --bg: #08090e;
+      --card: rgba(17, 20, 32, 0.78);
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.26);
+      --green: #10b981;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", sans-serif;
+      background: radial-gradient(circle at 18% 12%, var(--accent-soft), transparent 44%),
+                  radial-gradient(circle at 85% 88%, rgba(16, 185, 129, 0.12), transparent 44%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 28px 56px;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    header h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    header p { font-size: 0.88rem; color: var(--muted); }
+
+    .accent-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.82rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .chip:hover, .chip.active { border-color: var(--accent); color: var(--accent); }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+      perspective: 1200px;
+    }
+
+    .bento-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.25s ease;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx) var(--my), var(--accent-soft), transparent 62%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .bento-card:hover::before { opacity: 1; }
+    .bento-card:hover { border-color: rgba(255, 255, 255, 0.24); }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+
+    .card-kicker {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .bento-card h2 { font-size: 1.22rem; font-weight: 800; margin-bottom: 8px; }
+    .bento-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+    #sparkline {
+      width: 100%;
+      height: 145px;
+      margin-top: 14px;
+      border-radius: 14px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .kpi-row {
+      display: flex;
+      gap: 24px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .kpi-row strong { display: block; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .kpi-row span { font-size: 0.75rem; color: var(--muted); }
+
+    /* Flip card tile */
+    .flip-wrap {
+      perspective: 900px;
+      min-height: 255px;
+      cursor: pointer;
+    }
+
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 210px;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-wrap.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flip-back { transform: rotateY(180deg); }
+
+    .big-stat {
+      font-size: 3.1rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.05;
+    }
+
+    .stack-list { list-style: none; margin-top: 10px; display: grid; gap: 8px; font-size: 0.86rem; color: #cbd5e1; }
+    .stack-list li::before { content: "▸ "; color: var(--accent); }
+
+    /* Live Token Estimator */
+    textarea#prompt-lab {
+      width: 100%;
+      height: 92px;
+      margin-top: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.68);
+      color: var(--text);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      resize: none;
+    }
+
+    .token-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .t-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .t-box strong { display: block; font-size: 1.15rem; color: var(--accent); }
+    .t-box span { font-size: 0.72rem; color: var(--muted); }
+
+    /* Radar orbit widget */
+    .radar-stage {
+      height: 165px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .orbit-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+
+    .r1 { width: 70px; height: 70px; }
+    .r2 { width: 122px; height: 122px; animation: spin 10s linear infinite; }
+    .r3 { width: 164px; height: 164px; animation: spin 18s linear infinite reverse; }
+
+    .orbit-dot {
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+    }
+
+    .radar-core {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 24px var(--green);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .cta-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(16, 185, 129, 0.16));
+    }
+
+    .shimmer-btn {
+      margin-top: 16px;
+      padding: 13px 20px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: linear-gradient(120deg, #ffffff, var(--accent));
+      color: #08090e;
+      cursor: pointer;
+      width: fit-content;
+      transition: transform 0.2s ease;
+    }
+    .shimmer-btn:hover { transform: scale(1.04); }
+
+    @media (max-width: 920px) {
+      .span-7, .span-5, .span-4, .span-8, .span-6 { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>✨ Interactive Bento Studio</h1>
+        <p>Spotlight-tracked 3D glassmorphic bento cards · Every widget runs live in the browser</p>
+      </div>
+      <div class="accent-bar">
+        <button class="chip active" data-accent="#6366f1" data-soft="rgba(99, 102, 241, 0.28)" type="button">Indigo</button>
+        <button class="chip" data-accent="#10b981" data-soft="rgba(16, 185, 129, 0.26)" type="button">Emerald</button>
+        <button class="chip" data-accent="#f472b6" data-soft="rgba(244, 114, 182, 0.26)" type="button">Rose</button>
+        <button class="chip" data-accent="#f59e0b" data-soft="rgba(245, 158, 11, 0.26)" type="button">Amber</button>
+        <a class="chip" href="../index.html">← Gallery</a>
+      </div>
+    </header>
+
+    <main class="bento-grid" id="bento-grid">
+      <section class="bento-card span-7">
+        <div class="card-kicker">LIVE STREAMING TELEMETRY</div>
+        <h2>AI Inference Throughput (Tokens / sec)</h2>
+        <p>Real-time HTML5 Canvas sparkline tracking MENA edge gateway model throughput.</p>
+        <canvas id="sparkline"></canvas>
+        <div class="kpi-row">
+          <div><strong id="kpi-tps">48,920</strong><span>Live Tokens / sec</span></div>
+          <div><strong id="kpi-uptime">99.99%</strong><span>30-Day Uptime</span></div>
+          <div><strong style="color:var(--green)">+34.2%</strong><span>Throughput Gain</span></div>
+        </div>
+      </section>
+
+      <section class="bento-card span-5 flip-wrap" id="flip-card" title="Click to flip in 3D">
+        <div class="flip-inner">
+          <div class="flip-face">
+            <div>
+              <div class="card-kicker">CLICK TO FLIP 3D</div>
+              <h2>Enterprise Automation Velocity</h2>
+            </div>
+            <div class="big-stat">14.6x</div>
+            <p>Faster ERP & document turnaround across Arabic/English pipelines. Tap card to inspect stack ↻</p>
+          </div>
+          <div class="flip-face flip-back">
+            <div>
+              <div class="card-kicker">ARCHITECTURE BREAKDOWN</div>
+              <h2>Inside the Stack</h2>
+              <ul class="stack-list">
+                <li>Zero-dependency 60fps CSS3D + Canvas UI</li>
+                <li>Bilingual AR/EN RTL-ready Prompt Engine</li>
+                <li>ZATCA + Egyptian VAT OCR Verification</li>
+                <li>Deterministic Evaluation + CI Guardrails</li>
+              </ul>
+            </div>
+            <p>Tap again to return ↺</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="bento-card span-6">
+        <div class="card-kicker">INTERACTIVE PROMPT LAB</div>
+        <h2>Live Token & Latency Estimator</h2>
+        <p>Type or paste any Arabic or English prompt below for instant token, cost, and speed telemetry.</p>
+        <textarea id="prompt-lab">Design a cinematic 3D glassmorphic SaaS dashboard with Arabic RTL support, animated telemetry sparklines, and spotlight pointer tracking.</textarea>
+        <div class="token-metrics">
+          <div class="t-box"><strong id="m-tokens">27</strong><span>Est. Tokens</span></div>
+          <div class="t-box"><strong id="m-cost">$0.0001</strong><span>Est. Cost</span></div>
+          <div class="t-box"><strong id="m-speed">0.42 s</strong><span>Est. TTFT</span></div>
+        </div>
+      </section>
+
+      <section class="bento-card span-6">
+        <div class="card-kicker">MULTI-AGENT RADAR</div>
+        <h2>Autonomous Agent Orbit Health</h2>
+        <p>Live visual radar monitoring Researcher, Architect, and QA Verifier sub-agents.</p>
+        <div class="radar-stage">
+          <div class="orbit-ring r1"></div>
+          <div class="orbit-ring r2"><span class="orbit-dot"></span></div>
+          <div class="orbit-ring r3"><span class="orbit-dot" style="background:var(--green)"></span></div>
+          <div class="radar-core"></div>
+        </div>
+      </section>
+
+      <section class="bento-card span-12 cta-tile" style="grid-column: span 12;">
+        <div>
+          <div class="card-kicker">READY TO SHIP · OPEN SOURCE MIT</div>
+          <h2>Build With the 3D Cinematic Web Prompts Kit</h2>
+          <p>Curated by Eng. Ibrahim Elghazaly (م. إبراهيم الغزالي) · Learn AI Academy · tantajobs.com</p>
+        </div>
+        <button class="shimmer-btn" id="boost-btn" type="button">⚡ Trigger Telemetry Spike</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Spotlight & 3D pointer tilt for every bento card
+    document.querySelectorAll('.bento-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        if (!card.classList.contains('flip-wrap')) {
+          const rx = ((y / rect.height) - 0.5) * -6;
+          const ry = ((x / rect.width) - 0.5) * 6;
+          card.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        }
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      });
+    });
+
+    // 3D Flip card
+    document.getElementById('flip-card').addEventListener('click', (e) => {
+      e.currentTarget.classList.toggle('flipped');
+    });
+
+    // Accent color switcher
+    let accentColor = '#6366f1';
+    document.querySelectorAll('.chip[data-accent]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.chip[data-accent]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        accentColor = btn.dataset.accent;
+        document.documentElement.style.setProperty('--accent', accentColor);
+        document.documentElement.style.setProperty('--accent-soft', btn.dataset.soft);
+      });
+    });
+
+    // Live token estimator (handles English & Arabic text)
+    const promptInput = document.getElementById('prompt-lab');
+    function updateTokens() {
+      const txt = promptInput.value.trim();
+      const arabicChars = (txt.match(/[\u0600-\u06FF]/g) || []).length;
+      const otherChars = txt.length - arabicChars;
+      const tokens = txt ? Math.max(1, Math.round(otherChars / 4 + arabicChars / 2.1)) : 0;
+      document.getElementById('m-tokens').textContent = tokens.toLocaleString();
+      document.getElementById('m-cost').textContent = `$${(tokens * 0.000003).toFixed(5)}`;
+      document.getElementById('m-speed').textContent = `${(0.24 + tokens * 0.004).toFixed(2)} s`;
+    }
+    promptInput.addEventListener('input', updateTokens);
+    updateTokens();
+
+    // Live sparkline canvas
+    const canvas = document.getElementById('sparkline');
+    const ctx = canvas.getContext('2d');
+    const series = Array.from({ length: 40 }, (_, i) => 45000 + Math.sin(i * 0.4) * 5500 + Math.random() * 2500);
+    let spike = 0;
+
+    document.getElementById('boost-btn').addEventListener('click', () => { spike = 24000; });
+
+    function drawSparkline() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * 2;
+      canvas.height = rect.height * 2;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+
+      spike *= 0.88;
+      const nextVal = 46000 + Math.sin(Date.now() * 0.003) * 6200 + (Math.random() - 0.5) * 3200 + spike;
+      series.push(nextVal);
+      series.shift();
+      document.getElementById('kpi-tps').textContent = Math.round(nextVal).toLocaleString();
+
+      const w = rect.width, h = rect.height;
+      const min = 32000, max = 78000;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.beginPath();
+      series.forEach((v, i) => {
+        const x = (i / (series.length - 1)) * w;
+        const y = h - ((v - min) / (max - min)) * (h - 24) - 12;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const fill = ctx.createLinearGradient(0, 0, 0, h);
+      fill.addColorStop(0, accentColor + '55');
+      fill.addColorStop(1, 'transparent');
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    setInterval(drawSparkline, 180);
+    drawSparkline();
+  </script>
+</body>
+</html>

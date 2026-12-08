@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01 · Kinetic AI Neural Hero | 3D Cinematic Web Prompts Kit</title>
+  <style>
+    :root {
+      --bg: #05070f;
+      --cyan: #00f0ff;
+      --violet: #7c3aed;
+      --rose: #f43f5e;
+      --glass: rgba(14, 20, 42, 0.52);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", "Tajawal", sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.18), transparent 45%),
+                  radial-gradient(circle at 80% 75%, rgba(0, 240, 255, 0.14), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #neural-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: relative;
+      z-index: 10;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 1rem;
+    }
+
+    .brand-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 10%, var(--cyan) 55%, var(--violet) 100%);
+      box-shadow: 0 0 18px var(--cyan);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.72; }
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      text-decoration: none;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      position: relative;
+      z-index: 5;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 28px 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+      min-height: calc(100vh - 100px);
+    }
+
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .kinetic-title {
+      font-size: clamp(2.6rem, 5.4vw, 4.9rem);
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+      transition: transform 0.15s ease-out;
+      will-change: transform;
+    }
+
+    .gradient-word {
+      background: linear-gradient(120deg, #ffffff 10%, var(--cyan) 48%, #a78bfa 78%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lead {
+      font-size: 1.12rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 56ch;
+      margin-bottom: 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+
+    .btn-primary {
+      position: relative;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #030712;
+      background: linear-gradient(135deg, var(--cyan), #7dd3fc 50%, #c4b5fd);
+      cursor: pointer;
+      box-shadow: 0 12px 35px rgba(0, 240, 255, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 18px 45px rgba(0, 240, 255, 0.48);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--text);
+      padding: 15px 24px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--violet);
+      background: rgba(124, 58, 237, 0.18);
+    }
+
+    .controls-bar {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 18px;
+      align-items: center;
+      max-width: 580px;
+    }
+
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .slider-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .stage-wrapper {
+      perspective: 1100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 440px;
+    }
+
+    .prism-scene {
+      width: 240px;
+      height: 240px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(-18deg) rotateY(28deg);
+      transition: transform 0.08s linear;
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      border: 1.5px solid rgba(0, 240, 255, 0.45);
+      background: linear-gradient(145deg, rgba(0, 240, 255, 0.16), rgba(124, 58, 237, 0.16) 55%, rgba(244, 63, 94, 0.12));
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 0 38px rgba(0, 240, 255, 0.18), 0 0 42px rgba(124, 58, 237, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.9);
+      backface-visibility: visible;
+    }
+
+    .face span.big {
+      font-size: 1.65rem;
+      background: linear-gradient(180deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .face.front  { transform: translateZ(120px); }
+    .face.back   { transform: rotateY(180deg) translateZ(120px); }
+    .face.right  { transform: rotateY(90deg) translateZ(120px); }
+    .face.left   { transform: rotateY(-90deg) translateZ(120px); }
+    .face.top    { transform: rotateX(90deg) translateZ(120px); }
+    .face.bottom { transform: rotateX(-90deg) translateZ(120px); }
+
+    .core-sphere {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      left: 72px;
+      top: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, var(--cyan) 42%, var(--violet) 80%, transparent);
+      box-shadow: 0 0 60px var(--cyan), 0 0 100px var(--violet);
+      transform: translateZ(0);
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.92; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    .hud-chip {
+      position: absolute;
+      background: rgba(8, 13, 28, 0.78);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      backdrop-filter: blur(14px);
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 155px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .hud-chip small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hud-chip strong {
+      font-size: 1.18rem;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-1 { top: 18px; right: 12px; }
+    .hud-2 { bottom: 26px; left: 4px; }
+    .hud-3 { bottom: 38px; right: 0; border-color: rgba(168, 85, 247, 0.45); }
+    .hud-3 strong { color: #c084fc; }
+
+    .footer-credit {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 16px 24px 28px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .footer-credit a { color: var(--cyan); text-decoration: none; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 16px; }
+      .lead { margin-inline: auto; }
+      .cta-row { justify-content: center; }
+      .controls-bar { grid-template-columns: 1fr; margin-inline: auto; }
+      .stage-wrapper { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="neural-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-orb"></span>
+      <span id="brand-label">LEARN AI STUDIO · NEURAL ENGINE</span>
+    </div>
+    <nav class="nav-actions">
+      <button class="pill-btn" id="lang-toggle" type="button">العربية / EN</button>
+      <button class="pill-btn" id="pulse-btn" type="button">⚡ Overclock Pulse</button>
+      <a class="pill-btn" href="../index.html">← Gallery</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <section>
+      <div class="kicker" id="kicker-text">● SPATIAL AI INTERFACE · 60FPS PURE WEB</div>
+      <h1 class="kinetic-title" id="hero-title">
+        Architect <span class="gradient-word">Cinematic 3D</span><br />
+        AI Experiences.
+      </h1>
+      <p class="lead" id="hero-lead">
+        Move your cursor to steer the holographic monolith in real time. Tune neural ribbon turbulence,
+        inject kinetic bursts, and ship ultra-fluid spatial interfaces with zero heavy WebGL bloat.
+      </p>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="cta-primary" type="button">Launch Neural Core</button>
+        <button class="btn-ghost" id="toggle-auto" type="button">Pause Auto-Orbit</button>
+      </div>
+
+      <div class="controls-bar" role="region" aria-label="Wave Controls">
+        <div class="slider-group">
+          <label><span id="lbl-energy">Wave Energy</span><span id="val-energy">68%</span></label>
+          <input id="energy-slider" type="range" min="15" max="150" value="68" />
+        </div>
+        <div class="slider-group">
+          <label><span id="lbl-speed">Ribbon Speed</span><span id="val-speed">1.0x</span></label>
+          <input id="speed-slider" type="range" min="2" max="30" value="10" />
+        </div>
+        <button class="pill-btn" id="theme-cycle" type="button">🎨 Palette</button>
+      </div>
+    </section>
+
+    <section class="stage-wrapper" aria-label="Interactive 3D Holographic Prism">
+      <div class="prism-scene" id="prism">
+        <div class="core-sphere"></div>
+        <div class="face front"><span class="big">AI</span><span>NEURAL CORE</span></div>
+        <div class="face back"><span class="big">3D</span><span>SPATIAL UI</span></div>
+        <div class="face right"><span class="big">60</span><span>FPS CANVAS</span></div>
+        <div class="face left"><span class="big">0ms</span><span>ZERO BLOAT</span></div>
+        <div class="face top"><span class="big">AR</span><span>EN + العربية</span></div>
+        <div class="face bottom"><span class="big">MIT</span><span>OPEN SOURCE</span></div>
+      </div>
+
+      <div class="hud-chip hud-1">
+        <small id="hud-latency-lbl">Inference Latency</small>
+        <strong id="hud-latency">11.4 ms</strong>
+      </div>
+      <div class="hud-chip hud-2">
+        <small id="hud-agents-lbl">Active Agents</small>
+        <strong id="hud-agents">1,482</strong>
+      </div>
+      <div class="hud-chip hud-3">
+        <small id="hud-sync-lbl">Neural Sync</small>
+        <strong id="hud-sync">99.98%</strong>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer-credit">
+    Crafted by <strong>Eng. Ibrahim Elghazaly (م. إبراهيم الغزالي)</strong> ·
+    <a href="https://tantajobs.com" target="_blank" rel="noopener">tantajobs.com</a>
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('neural-canvas');
+    const ctx = canvas.getContext('2d');
+    const prism = document.getElementById('prism');
+    const heroTitle = document.getElementById('hero-title');
+    const energySlider = document.getElementById('energy-slider');
+    const speedSlider = document.getElementById('speed-slider');
+
+    let width = 0, height = 0;
+    let time = 0;
+    let autoOrbit = true;
+    let pulseBoost = 0;
+    let targetX = 0, targetY = 0;
+    let rotX = -18, rotY = 28;
+    let currentPalette = 0;
+    let lang = 'en';
+
+    const palettes = [
+      { cyan: '#00f0ff', violet: '#7c3aed', rose: '#f43f5e' },
+      { cyan: '#34d399', violet: '#0ea5e9', rose: '#f59e0b' },
+      { cyan: '#f472b6', violet: '#8b5cf6', rose: '#38bdf8' }
+    ];
+
+    const i18n = {
+      en: {
+        dir: 'ltr',
+        kicker: '● SPATIAL AI INTERFACE · 60FPS PURE WEB',
+        title: 'Architect <span class="gradient-word">Cinematic 3D</span><br />AI Experiences.',
+        lead: 'Move your cursor to steer the holographic monolith in real time. Tune neural ribbon turbulence, inject kinetic bursts, and ship ultra-fluid spatial interfaces with zero heavy WebGL bloat.',
+        cta: 'Launch Neural Core',
+        energy: 'Wave Energy',
+        speed: 'Ribbon Speed',
+        latency: 'Inference Latency',
+        agents: 'Active Agents',
+        sync: 'Neural Sync',
+        pulse: '⚡ Overclock Pulse',
+        pause: 'Pause Auto-Orbit',
+        resume: 'Resume Auto-Orbit'
+      },
+      ar: {
+        dir: 'rtl',
+        kicker: '● واجهة ذكاء اصطناعي ثلاثية الأبعاد · 60 إطار/ثانية',
+        title: 'صمّم تجارب <span class="gradient-word">ويب سينمائية</span><br />ثلاثية الأبعاد.',
+        lead: 'حرّك مؤشر الماوس لتوجيه المنشور الهولوجرامي لحظياً. تحكم في طاقة الموجات العصبية وأطلق نبضات حركية لبناء واجهات مستقبلية فائقة السلاسة بدون مكتبات ثقيلة.',
+        cta: 'تشغيل النواة العصبية',
+        energy: 'طاقة الموجات',
+        speed: 'سرعة التدفق',
+        latency: 'زمن الاستجابة',
+        agents: 'الوكلاء النشطون',
+        sync: 'التزامن العصبي',
+        pulse: '⚡ نبضة تسريع',
+        pause: 'إيقاف الدوران التلقائي',
+        resume: 'استئناف الدوران التلقائي'
+      }
+    };
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      targetX = nx;
+      targetY = ny;
+      heroTitle.style.transform = `translate3d(${nx * 10}px, ${ny * 8}px, 0)`;
+    });
+
+    document.getElementById('pulse-btn').addEventListener('click', () => {
+      pulseBoost = 2.6;
+    });
+
+    document.getElementById('cta-primary').addEventListener('click', () => {
+      pulseBoost = 3.2;
+      energySlider.value = 128;
+      document.getElementById('val-energy').textContent = '128%';
+    });
+
+    document.getElementById('toggle-auto').addEventListener('click', (e) => {
+      autoOrbit = !autoOrbit;
+      e.target.textContent = autoOrbit ? i18n[lang].pause : i18n[lang].resume;
+    });
+
+    document.getElementById('theme-cycle').addEventListener('click', () => {
+      currentPalette = (currentPalette + 1) % palettes.length;
+      const p = palettes[currentPalette];
+      document.documentElement.style.setProperty('--cyan', p.cyan);
+      document.documentElement.style.setProperty('--violet', p.violet);
+      document.documentElement.style.setProperty('--rose', p.rose);
+    });
+
+    document.getElementById('lang-toggle').addEventListener('click', () => {
+      lang = lang === 'en' ? 'ar' : 'en';
+      const t = i18n[lang];
+      document.documentElement.dir = t.dir;
+      document.documentElement.lang = lang;
+      document.getElementById('kicker-text').textContent = t.kicker;
+      document.getElementById('hero-title').innerHTML = t.title;
+      document.getElementById('hero-lead').textContent = t.lead;
+      document.getElementById('cta-primary').textContent = t.cta;
+      document.getElementById('lbl-energy').textContent = t.energy;
+      document.getElementById('lbl-speed').textContent = t.speed;
+      document.getElementById('hud-latency-lbl').textContent = t.latency;
+      document.getElementById('hud-agents-lbl').textContent = t.agents;
+      document.getElementById('hud-sync-lbl').textContent = t.sync;
+      document.getElementById('pulse-btn').textContent = t.pulse;
+      document.getElementById('toggle-auto').textContent = autoOrbit ? t.pause : t.resume;
+    });
+
+    energySlider.addEventListener('input', () => {
+      document.getElementById('val-energy').textContent = `${energySlider.value}%`;
+    });
+
+    speedSlider.addEventListener('input', () => {
+      document.getElementById('val-speed').textContent = `${(speedSlider.value / 10).toFixed(1)}x`;
+    });
+
+    function animate() {
+      const energy = Number(energySlider.value) / 68;
+      const speed = Number(speedSlider.value) / 10;
+      pulseBoost *= 0.94;
+      time += 0.015 * speed * (1 + pulseBoost);
+
+      ctx.clearRect(0, 0, width, height);
+      const p = palettes[currentPalette];
+      const ribbons = 7;
+
+      for (let r = 0; r < ribbons; r++) {
+        ctx.beginPath();
+        const baseY = height * (0.28 + r * 0.075);
+        for (let x = 0; x <= width; x += 18) {
+          const wave = Math.sin(x * 0.0042 + time + r * 0.7) * 46 * energy
+                     + Math.cos(x * 0.0085 - time * 1.3 + r) * 22 * (1 + pulseBoost * 0.5);
+          const y = baseY + wave + targetY * 26;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        const grad = ctx.createLinearGradient(0, 0, width, 0);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(0.25, p.violet + '55');
+        grad.addColorStop(0.55, p.cyan + '88');
+        grad.addColorStop(0.85, p.rose + '44');
+        grad.addColorStop(1, 'transparent');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = r % 2 === 0 ? 2.2 : 1.1;
+        ctx.stroke();
+      }
+
+      if (autoOrbit) {
+        rotY += 0.45 * speed + pulseBoost * 2.2;
+      }
+      const desiredX = -16 - targetY * 26;
+      const desiredY = rotY + targetX * 35;
+      rotX += (desiredX - rotX) * 0.08;
+      prism.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${desiredY.toFixed(2)}deg)`;
+
+      if (Math.floor(time * 20) % 12 === 0) {
+        const lat = (10.2 + Math.sin(time) * 1.8 - pulseBoost * 1.2).toFixed(1);
+        document.getElementById('hud-latency').textContent = `${Math.max(4.1, Number(lat)).toFixed(1)} ms`;
+        document.getElementById('hud-agents').textContent = (1460 + Math.floor(Math.sin(time * 0.7) * 42 + pulseBoost * 180)).toLocaleString();
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>

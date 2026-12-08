@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02 · Isometric SaaS Cloud City | 3D Cinematic Web Prompts Kit</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --accent: #38bdf8;
+      --purple: #a855f7;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --panel: rgba(12, 18, 34, 0.76);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", sans-serif;
+      background: radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.14), transparent 55%),
+                  radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.14), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .title-group h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.01em; }
+    .title-group p { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn.surge-active {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(239, 68, 68, 0.28));
+      border-color: var(--amber);
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.35);
+    }
+
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 12px 28px 40px;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .viewport {
+      position: relative;
+      height: 580px;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 55%, rgba(15, 23, 42, 0.92), rgba(5, 8, 18, 0.98));
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      box-shadow: inset 0 0 80px rgba(56, 189, 248, 0.08);
+    }
+
+    .iso-world {
+      position: relative;
+      width: 460px;
+      height: 460px;
+      transform-style: preserve-3d;
+      transform: rotateX(58deg) rotateZ(-42deg);
+      transition: transform 0.25s ease-out;
+    }
+
+    .grid-floor {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+      background-size: 46px 46px;
+      background-color: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 36px 80px rgba(0, 0, 0, 0.75), inset 0 0 50px rgba(56, 189, 248, 0.14);
+      transform-style: preserve-3d;
+    }
+
+    .packet-lane {
+      position: absolute;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      transform: translateZ(3px);
+      opacity: 0.7;
+    }
+
+    .packet-dot {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 14px var(--accent), 0 0 28px var(--accent);
+      transform: translateZ(6px);
+      pointer-events: none;
+    }
+
+    .tower {
+      position: absolute;
+      width: 84px;
+      height: 84px;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition: filter 0.2s ease;
+    }
+
+    .tower:hover { filter: brightness(1.25); }
+    .tower.selected .t-top {
+      box-shadow: 0 0 28px var(--tower-color), inset 0 0 22px rgba(255, 255, 255, 0.55);
+    }
+
+    .t-face {
+      position: absolute;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      backface-visibility: visible;
+    }
+
+    .t-top {
+      width: 84px;
+      height: 84px;
+      background: linear-gradient(135deg, var(--tower-color), rgba(15, 23, 42, 0.85));
+      transform: translateZ(var(--h));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-align: center;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .t-front {
+      width: 84px;
+      height: var(--h);
+      bottom: 0;
+      transform-origin: bottom;
+      transform: rotateX(-90deg);
+      background: linear-gradient(180deg, var(--tower-color), rgba(15, 23, 42, 0.92));
+      opacity: 0.82;
+      background-image: repeating-linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.14) 0px,
+        rgba(255, 255, 255, 0.14) 2px,
+        transparent 2px,
+        transparent 14px
+      );
+    }
+
+    .t-right {
+      width: var(--h);
+      height: 84px;
+      right: 0;
+      transform-origin: right;
+      transform: rotateY(90deg);
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.94), var(--tower-color));
+      opacity: 0.72;
+    }
+
+    .beacon {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 12px #fff, 0 0 22px var(--tower-color);
+      margin-bottom: 5px;
+      animation: blink 1.8s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.75); }
+    }
+
+    .inspector {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      width: fit-content;
+    }
+
+    .inspector h2 { font-size: 1.38rem; font-weight: 800; }
+    .inspector p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .metric-card small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .metric-card strong {
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .orbit-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .orbit-control input { accent-color: var(--accent); width: 100%; }
+
+    .cluster-log {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: #7dd3fc;
+      line-height: 1.6;
+      max-height: 112px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .viewport { height: 460px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title-group">
+      <h1>🏙️ Isometric SaaS Cloud City</h1>
+      <p>Click any 3D microservice tower to inspect real-time cluster telemetry · Pure CSS 3D Isometric Projection</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="surge-btn" type="button">🔥 Simulate Traffic Surge</button>
+      <button class="btn" id="spin-btn" type="button">🔄 Auto-Orbit: OFF</button>
+      <a class="btn" href="../index.html">← Gallery</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="viewport" aria-label="3D Isometric Microservices City">
+      <div class="iso-world" id="iso-world">
+        <div class="grid-floor" id="grid-floor"></div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-live="polite">
+      <span class="badge" id="ins-status">● HEALTHY · MENA-EDGE-01</span>
+      <div>
+        <h2 id="ins-name">AI Inference Core</h2>
+        <p id="ins-desc">Primary GPU routing cluster executing Arabic & English LLM inference with speculative decoding.</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <small>Requests / Sec</small>
+          <strong id="ins-rps">14,280</strong>
+        </div>
+        <div class="metric-card">
+          <small>p99 Latency</small>
+          <strong id="ins-lat">24 ms</strong>
+        </div>
+        <div class="metric-card">
+          <small>Compute Load</small>
+          <strong id="ins-cpu">64%</strong>
+        </div>
+        <div class="metric-card">
+          <small>Active Pods</small>
+          <strong id="ins-pods">48</strong>
+        </div>
+      </div>
+
+      <div class="orbit-control">
+        <label for="angle-slider">Camera Orbit Yaw (<span id="angle-val">-42°</span>)</label>
+        <input id="angle-slider" type="range" min="-135" max="45" value="-42" />
+      </div>
+
+      <div class="cluster-log" id="cluster-log">
+        [00:00:01] Mesh synced · 6 active towers online<br />
+        [00:00:02] Edge Gateway → AI Core packet flow nominal
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const services = [
+      {
+        id: 'edge', name: 'Edge Gateway', short: 'EDGE\nCDN', x: 42, y: 42, h: 105, color: '#38bdf8',
+        region: 'CAIRO-EDGE-01', rps: 28400, lat: 9, cpu: 41, pods: 32,
+        desc: 'Global TLS termination, rate limiting, and zero-latency request routing across Cairo, Riyadh, and Frankfurt PoPs.'
+      },
+      {
+        id: 'ai', name: 'AI Inference Core', short: 'AI CORE\nLLM', x: 188, y: 42, h: 168, color: '#a855f7',
+        region: 'RIYADH-GPU-02', rps: 14280, lat: 24, cpu: 64, pods: 48,
+        desc: 'Primary GPU routing cluster executing Arabic & English LLM inference with speculative decoding and KV-cache reuse.'
+      },
+      {
+        id: 'vector', name: 'Vector Knowledge DB', short: 'VECTOR\nHNSW', x: 334, y: 42, h: 126, color: '#22c55e',
+        region: 'DUBAI-VEC-01', rps: 19600, lat: 14, cpu: 52, pods: 24,
+        desc: 'High-throughput hybrid semantic & BM25 index serving sub-15ms retrieval for enterprise RAG pipelines.'
+      },
+      {
+        id: 'auth', name: 'Zero-Trust Auth Vault', short: 'AUTH\nVAULT', x: 42, y: 240, h: 92, color: '#f59e0b',
+        region: 'GLOBAL-IAM', rps: 11200, lat: 11, cpu: 29, pods: 16,
+        desc: 'Hardware-backed JWT issuance, SSO federation, and tenant RBAC policy evaluator with anomaly scoring.'
+      },
+      {
+        id: 'events', name: 'Realtime Event Bus', short: 'EVENT\nSTREAM', x: 188, y: 240, h: 138, color: '#ec4899',
+        region: 'MENA-KAFKA', rps: 42900, lat: 6, cpu: 58, pods: 36,
+        desc: 'Partitioned streaming backbone synchronizing webhooks, ERP invoices, and live dashboard telemetry.'
+      },
+      {
+        id: 'billing', name: 'Usage & Billing Engine', short: 'BILLING\nMETER', x: 334, y: 240, h: 108, color: '#14b8a6',
+        region: 'EU-CENTRAL', rps: 6850, lat: 19, cpu: 33, pods: 12,
+        desc: 'Idempotent token metering, ZATCA/ETA tax-compliant invoicing, and automated subscription reconciliation.'
+      }
+    ];
+
+    const floor = document.getElementById('grid-floor');
+    const world = document.getElementById('iso-world');
+    const angleSlider = document.getElementById('angle-slider');
+    const clusterLog = document.getElementById('cluster-log');
+
+    let selectedId = 'ai';
+    let surgeMode = false;
+    let autoSpin = false;
+    let yaw = -42;
+
+    // Draw data highway lanes on the floor
+    const lanes = [
+      { left: 84, top: 82, width: 290, rot: 0 },
+      { left: 84, top: 280, width: 290, rot: 0 },
+      { left: 82, top: 84, width: 196, rot: 90 },
+      { left: 228, top: 84, width: 196, rot: 90 },
+      { left: 374, top: 84, width: 196, rot: 90 }
+    ];
+
+    lanes.forEach((l) => {
+      const el = document.createElement('div');
+      el.className = 'packet-lane';
+      el.style.left = `${l.left}px`;
+      el.style.top = `${l.top}px`;
+      el.style.width = `${l.width}px`;
+      el.style.transformOrigin = 'left center';
+      el.style.transform = `translateZ(3px) rotate(${l.rot}deg)`;
+      floor.appendChild(el);
+    });
+
+    // Build 3D towers
+    services.forEach((svc) => {
+      const tower = document.createElement('div');
+      tower.className = `tower${svc.id === selectedId ? ' selected' : ''}`;
+      tower.dataset.id = svc.id;
+      tower.style.left = `${svc.x}px`;
+      tower.style.top = `${svc.y}px`;
+      tower.style.setProperty('--h', `${svc.h}px`);
+      tower.style.setProperty('--tower-color', svc.color);
+      tower.innerHTML = `
+        <div class="t-face t-front"></div>
+        <div class="t-face t-right"></div>
+        <div class="t-face t-top"><span class="beacon"></span>${svc.short.replace('\n', '<br>')}</div>
+      `;
+      tower.addEventListener('click', () => selectService(svc.id));
+      floor.appendChild(tower);
+    });
+
+    // Animated data packets traveling along lanes
+    const packets = lanes.map((l, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'packet-dot';
+      floor.appendChild(dot);
+      return { el: dot, lane: l, t: (idx * 0.23) % 1, speed: 0.008 + idx * 0.0015 };
+    });
+
+    function addLog(msg) {
+      const ts = new Date().toTimeString().slice(0, 8);
+      clusterLog.innerHTML = `[${ts}] ${msg}<br />` + clusterLog.innerHTML;
+    }
+
+    function renderInspector() {
+      const svc = services.find((s) => s.id === selectedId);
+      const mult = surgeMode ? 2.85 : 1;
+      document.getElementById('ins-status').textContent = surgeMode
+        ? `⚡ AUTO-SCALING · ${svc.region}`
+        : `● HEALTHY · ${svc.region}`;
+      document.getElementById('ins-name').textContent = svc.name;
+      document.getElementById('ins-desc').textContent = svc.desc;
+      document.getElementById('ins-rps').textContent = Math.round(svc.rps * mult).toLocaleString();
+      document.getElementById('ins-lat').textContent = `${Math.round(svc.lat * (surgeMode ? 1.45 : 1))} ms`;
+      document.getElementById('ins-cpu').textContent = `${Math.min(96, Math.round(svc.cpu * (surgeMode ? 1.4 : 1)))}%`;
+      document.getElementById('ins-pods').textContent = Math.round(svc.pods * (surgeMode ? 2 : 1));
+    }
+
+    function selectService(id) {
+      selectedId = id;
+      document.querySelectorAll('.tower').forEach((t) => {
+        t.classList.toggle('selected', t.dataset.id === id);
+      });
+      renderInspector();
+      const svc = services.find((s) => s.id === id);
+      addLog(`Inspecting ${svc.name} (${svc.region})`);
+    }
+
+    document.getElementById('surge-btn').addEventListener('click', (e) => {
+      surgeMode = !surgeMode;
+      e.target.classList.toggle('surge-active', surgeMode);
+      e.target.textContent = surgeMode ? '🛑 End Traffic Surge (2.8x)' : '🔥 Simulate Traffic Surge';
+      addLog(surgeMode ? 'SURGE DETECTED: 2.85x RPS · Autoscaler doubled pod fleet' : 'Traffic normalized · Pods scaling back gracefully');
+      renderInspector();
+    });
+
+    document.getElementById('spin-btn').addEventListener('click', (e) => {
+      autoSpin = !autoSpin;
+      e.target.textContent = autoSpin ? '🔄 Auto-Orbit: ON' : '🔄 Auto-Orbit: OFF';
+    });
+
+    angleSlider.addEventListener('input', () => {
+      yaw = Number(angleSlider.value);
+      document.getElementById('angle-val').textContent = `${yaw}°`;
+      world.style.transform = `rotateX(58deg) rotateZ(${yaw}deg)`;
+    });
+
+    function tick() {
+      const speedFactor = surgeMode ? 3.1 : 1;
+      packets.forEach((p) => {
+        p.t = (p.t + p.speed * speedFactor) % 1;
+        const dist = p.t * p.lane.width;
+        const rad = (p.lane.rot * Math.PI) / 180;
+        const x = p.lane.left + Math.cos(rad) * dist - 5;
+        const y = p.lane.top + Math.sin(rad) * dist - 5;
+        p.el.style.left = `${x}px`;
+        p.el.style.top = `${y}px`;
+        p.el.style.background = surgeMode ? '#fbbf24' : '#ffffff';
+      });
+
+      if (autoSpin) {
+        yaw = ((yaw + 0.25 + 180) % 360) - 180;
+        world.style.transform = `rotateX(58deg) rotateZ(${yaw.toFixed(1)}deg)`;
+      }
+      requestAnimationFrame(tick);
+    }
+
+    renderInspector();
+    tick();
+  </script>
+</body>
+</html>

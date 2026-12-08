@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05 · Neural Particle Globe | 3D Cinematic Web Prompts Kit</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --accent: #06b6d4;
+      --secondary: #818cf8;
+      --panel: rgba(8, 14, 30, 0.78);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", sans-serif;
+      background: radial-gradient(circle at 50% 45%, rgba(6, 182, 212, 0.12), transparent 55%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #globe-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+    #globe-canvas:active { cursor: grabbing; }
+
+    .overlay-top {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title-card, .controls-card {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+
+    .title-card h1 { font-size: 1.18rem; font-weight: 800; }
+    .title-card p { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+
+    .controls-card {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover, .btn.active { border-color: var(--accent); color: var(--accent); }
+
+    .hub-bar {
+      position: fixed;
+      bottom: 22px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      gap: 14px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .hub-list {
+      pointer-events: auto;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      padding: 12px 14px;
+      border-radius: 16px;
+    }
+
+    .hub-chip {
+      font-size: 0.76rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .hub-chip:hover { background: rgba(6, 182, 212, 0.3); }
+
+    .stats-pill {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      padding: 12px 18px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats-pill strong { color: var(--accent); }
+
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: rgba(3, 7, 18, 0.92);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      opacity: 0;
+      transform: translate(-50%, -130%);
+      transition: opacity 0.15s ease;
+      z-index: 20;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="globe-canvas" aria-label="Interactive 3D Neural Particle Globe"></canvas>
+  <div class="tooltip" id="tooltip"></div>
+
+  <div class="overlay-top">
+    <div class="title-card">
+      <h1>🌐 Neural Particle Globe · Pure 3D Math</h1>
+      <p>650 Fibonacci-lattice nodes · Drag to orbit · Scroll to zoom · Hover global AI hubs</p>
+    </div>
+    <div class="controls-card">
+      <button class="btn" id="shockwave-btn" type="button">⚡ Neural Pulse Wave</button>
+      <button class="btn active" data-preset="cyan" type="button">Cyber Cyan</button>
+      <button class="btn" data-preset="amber" type="button">Solar Amber</button>
+      <button class="btn" data-preset="violet" type="button">Quantum Violet</button>
+      <a class="btn" href="../index.html">← Gallery</a>
+    </div>
+  </div>
+
+  <div class="hub-bar">
+    <div class="hub-list" id="hub-list"></div>
+    <div class="stats-pill">
+      Nodes: <strong>650</strong> · Live Great-Circle Arcs: <strong>7</strong> · Latency Avg: <strong id="avg-lat">18 ms</strong>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('globe-canvas');
+    const ctx = canvas.getContext('2d');
+    const tooltip = document.getElementById('tooltip');
+
+    const presets = {
+      cyan: { main: '#06b6d4', arc: '#38bdf8', glow: 'rgba(6, 182, 212, 0.25)', dot: '#e0f2fe' },
+      amber: { main: '#f59e0b', arc: '#fbbf24', glow: 'rgba(245, 158, 11, 0.25)', dot: '#fef3c7' },
+      violet: { main: '#8b5cf6', arc: '#c084fc', glow: 'rgba(139, 92, 246, 0.28)', dot: '#f3e8ff' }
+    };
+    let theme = presets.cyan;
+
+    let W = 0, H = 0, radius = 210, zoom = 1;
+    let rotX = 0.28, rotY = -0.65;
+    let dragging = false, lastX = 0, lastY = 0;
+    let shockwave = -1;
+    let mouseX = -999, mouseY = -999;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      radius = Math.min(W, H) * 0.31;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Generate 650 evenly spaced points on a sphere (Fibonacci Lattice)
+    const N = 650;
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const points = Array.from({ length: N }, (_, i) => {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+      return { x: Math.cos(theta) * r, y, z: Math.sin(theta) * r };
+    });
+
+    function latLonToVec(lat, lon) {
+      const phi = (90 - lat) * (Math.PI / 180);
+      const theta = (lon + 180) * (Math.PI / 180);
+      return {
+        x: -Math.sin(phi) * Math.cos(theta),
+        y: Math.cos(phi),
+        z: Math.sin(phi) * Math.sin(theta)
+      };
+    }
+
+    const hubs = [
+      { name: 'Cairo AI Hub', ar: 'القاهرة', lat: 30.04, lon: 31.23, ms: 8 },
+      { name: 'Riyadh Cloud', ar: 'الرياض', lat: 24.71, lon: 46.67, ms: 12 },
+      { name: 'Dubai Edge', ar: 'دبي', lat: 25.20, lon: 55.27, ms: 14 },
+      { name: 'London Node', ar: 'لندن', lat: 51.50, lon: -0.12, ms: 26 },
+      { name: 'Singapore Core', ar: 'سنغافورة', lat: 1.35, lon: 103.81, ms: 34 },
+      { name: 'Tokyo Cluster', ar: 'طوكيو', lat: 35.67, lon: 139.65, ms: 42 },
+      { name: 'San Francisco', ar: 'سان فرانسيسكو', lat: 37.77, lon: -122.41, ms: 51 }
+    ].map((h) => ({ ...h, vec: latLonToVec(h.lat, h.lon) }));
+
+    const arcs = [
+      [0, 1], [0, 2], [0, 3], [1, 4], [2, 5], [3, 6], [4, 5]
+    ].map(([a, b], idx) => ({ a: hubs[a], b: hubs[b], phase: idx * 0.16 }));
+
+    // Hub focus buttons
+    const hubList = document.getElementById('hub-list');
+    hubs.forEach((h) => {
+      const chip = document.createElement('button');
+      chip.className = 'hub-chip';
+      chip.type = 'button';
+      chip.textContent = `${h.name} · ${h.ms}ms`;
+      chip.addEventListener('click', () => {
+        rotY = -((h.lon + 90) * Math.PI) / 180;
+        rotX = (h.lat * Math.PI) / 220;
+        shockwave = 0;
+      });
+      hubList.appendChild(chip);
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      if (!dragging) return;
+      rotY += (e.clientX - lastX) * 0.006;
+      rotX = Math.max(-1.2, Math.min(1.2, rotX + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom = Math.max(0.65, Math.min(1.6, zoom - e.deltaY * 0.0008));
+    }, { passive: false });
+
+    document.getElementById('shockwave-btn').addEventListener('click', () => { shockwave = 0; });
+
+    document.querySelectorAll('.btn[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn[data-preset]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        theme = presets[btn.dataset.preset];
+        document.documentElement.style.setProperty('--accent', theme.main);
+      });
+    });
+
+    function rotate3D(p) {
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const x1 = p.x * cosY - p.z * sinY;
+      const z1 = p.x * sinY + p.z * cosY;
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const y2 = p.y * cosX - z1 * sinX;
+      const z2 = p.y * sinX + z1 * cosX;
+      return { x: x1, y: y2, z: z2 };
+    }
+
+    function project(v, scaleMul = 1) {
+      const r = radius * zoom * scaleMul;
+      const persp = 680 / (680 - v.z * r);
+      return {
+        sx: W / 2 + v.x * r * persp,
+        sy: H / 2 + v.y * r * persp,
+        z: v.z,
+        persp
+      };
+    }
+
+    let time = 0;
+    function render() {
+      time += 0.012;
+      if (!dragging) rotY += 0.0032;
+      if (shockwave >= 0) {
+        shockwave += 0.032;
+        if (shockwave > 2.2) shockwave = -1;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const R = radius * zoom;
+
+      // Fresnel atmospheric halo
+      const halo = ctx.createRadialGradient(W / 2, H / 2, R * 0.65, W / 2, H / 2, R * 1.25);
+      halo.addColorStop(0, 'transparent');
+      halo.addColorStop(0.75, theme.glow);
+      halo.addColorStop(1, 'transparent');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(W / 2, H / 2, R * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Draw Fibonacci sphere particles
+      for (let i = 0; i < N; i++) {
+        const rv = rotate3D(points[i]);
+        let boost = 1;
+        if (shockwave >= 0) {
+          const band = Math.abs(rv.y - (1 - shockwave));
+          if (band < 0.2) boost = 1 + (0.2 - band) * 0.55;
+        }
+        const pr = project(rv, boost);
+        const alpha = Math.max(0.08, (rv.z + 1.15) * 0.45);
+        const size = Math.max(0.8, (rv.z + 1.4) * 1.25 * (boost > 1 ? 1.5 : 1));
+        ctx.fillStyle = boost > 1.03 ? '#ffffff' : theme.dot;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(pr.sx, pr.sy, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw animated Great-Circle traffic arcs
+      arcs.forEach((arc) => {
+        const ra = rotate3D(arc.a.vec);
+        const rb = rotate3D(arc.b.vec);
+        if (ra.z < -0.35 && rb.z < -0.35) return;
+        const mid = {
+          x: (ra.x + rb.x) * 0.68,
+          y: (ra.y + rb.y) * 0.68,
+          z: (ra.z + rb.z) * 0.68
+        };
+        const pa = project(ra);
+        const pb = project(rb);
+        const pm = project(mid, 1.22);
+
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.quadraticCurveTo(pm.sx, pm.sy, pb.sx, pb.sy);
+        ctx.strokeStyle = theme.arc;
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Traveling pulse dot along quadratic Bezier
+        const u = (time * 0.55 + arc.phase) % 1;
+        const inv = 1 - u;
+        const px = inv * inv * pa.sx + 2 * inv * u * pm.sx + u * u * pb.sx;
+        const py = inv * inv * pa.sy + 2 * inv * u * pm.sy + u * u * pb.sy;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Draw hub beacons + hover hit detection
+      let hovered = null;
+      hubs.forEach((h) => {
+        const rv = rotate3D(h.vec);
+        if (rv.z < -0.1) return;
+        const pr = project(rv);
+        ctx.fillStyle = theme.main;
+        ctx.beginPath();
+        ctx.arc(pr.sx, pr.sy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const d = Math.hypot(mouseX - pr.sx, mouseY - pr.sy);
+        if (d < 18) hovered = { hub: h, sx: pr.sx, sy: pr.sy };
+      });
+
+      if (hovered) {
+        tooltip.style.opacity = '1';
+        tooltip.style.left = `${hovered.sx}px`;
+        tooltip.style.top = `${hovered.sy}px`;
+        tooltip.innerHTML = `<strong>${hovered.hub.name} (${hovered.hub.ar})</strong><br/>Latency: ${hovered.hub.ms} ms · Status: Optimal`;
+      } else {
+        tooltip.style.opacity = '0';
+      }
+
+      requestAnimationFrame(render);
+    }
+    render();
+  </script>
+</body>
+</html>

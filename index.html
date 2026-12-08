@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cinematic Web Prompts Kit — Showcase & Bilingual Prompt Vault</title>
+  <style>
+    :root {
+      --bg: #04060d;
+      --panel: rgba(13, 19, 36, 0.78);
+      --border: rgba(255, 255, 255, 0.12);
+      --cyan: #00f0ff;
+      --violet: #8b5cf6;
+      --emerald: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Cairo", "Tajawal", sans-serif;
+      background: radial-gradient(circle at 20% 10%, rgba(139, 92, 246, 0.16), transparent 45%),
+                  radial-gradient(circle at 80% 25%, rgba(0, 240, 255, 0.12), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 1.08rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 18px var(--cyan);
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      backdrop-filter: blur(12px);
+      transition: all 0.2s ease;
+    }
+
+    .btn-pill:hover, .btn-pill.active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.2);
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto 38px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(120deg, #fff 15%, var(--cyan) 55%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.06rem;
+      line-height: 1.7;
+    }
+
+    .studio-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 20px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .customizer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .customizer label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    .customizer input {
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      min-width: 190px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 22px;
+      perspective: 1200px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(0, 240, 255, 0.45);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+    }
+
+    .palette-dots { display: flex; gap: 5px; }
+    .palette-dots span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .card h2 { font-size: 1.25rem; font-weight: 800; }
+    .card p.tagline { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 0.72rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #cbd5e1;
+    }
+
+    .prompt-preview {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: #cbd5e1;
+      max-height: 112px;
+      overflow-y: auto;
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-action {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action.primary {
+      background: linear-gradient(135deg, var(--cyan), #818cf8);
+      color: #04060d;
+      border: none;
+    }
+
+    .btn-action:hover { transform: translateY(-1px); border-color: var(--cyan); }
+
+    /* Live Preview Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.86);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal.open { display: flex; }
+
+    .modal-shell {
+      width: min(1180px, 96vw);
+      height: min(820px, 90vh);
+      background: #070b14;
+      border: 1px solid var(--cyan);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-bar {
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .modal iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #05070f;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--emerald);
+      color: #03150e;
+      font-weight: 800;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.4);
+      transition: transform 0.3s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      margin-top: 52px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      line-height: 1.8;
+    }
+    footer a { color: var(--cyan); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <nav class="navbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>3D CINEMATIC WEB PROMPTS KIT</span>
+      </div>
+      <div class="nav-right">
+        <button class="btn-pill active" id="btn-lang-en" type="button">English</button>
+        <button class="btn-pill" id="btn-lang-ar" type="button">العربية</button>
+        <a class="btn-pill" href="prompts/prompts.json" target="_blank">prompts.json</a>
+        <a class="btn-pill" href="https://tantajobs.com/projects" target="_blank" rel="noopener">tantajobs.com/projects</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-badge" id="hero-badge">6 RUNNABLE 3D EXPERIENCES · BILINGUAL AR/EN PROMPT VAULT</div>
+      <h1 id="hero-heading">Copy One Prompt.<br />Ship <span>Cinematic 3D Web</span> Craft.</h1>
+      <p id="hero-sub">
+        Explore 6 zero-dependency interactive 3D, glassmorphic, and kinetic HTML experiences. Preview live,
+        inject your brand name, and copy battle-tested prompts in English or Arabic.
+      </p>
+    </header>
+
+    <section class="studio-bar" aria-label="Prompt filters and customizer">
+      <div class="filter-group" id="filter-group">
+        <button class="btn-pill active" data-cat="ALL" type="button">All (6)</button>
+      </div>
+      <div class="customizer">
+        <label for="brand-input" id="brand-lbl">Brand Injection:</label>
+        <input id="brand-input" type="text" value="Learn AI Academy" placeholder="Enter your brand name..." />
+      </div>
+    </section>
+
+    <main class="cards-grid" id="cards-grid"></main>
+
+    <footer>
+      <strong>Eng. Ibrahim Elghazaly (م. إبراهيم الغزالي)</strong> — AI Solutions Lead @ ELARABY Group | Founder @ Learn AI Academy<br />
+      <a href="https://tantajobs.com" target="_blank" rel="noopener">https://tantajobs.com</a> ·
+      <a href="https://tantajobs.com/projects" target="_blank" rel="noopener">https://tantajobs.com/projects</a> ·
+      WhatsApp: <a href="https://wa.me/201098030332" target="_blank" rel="noopener">+20 109 803 0332</a> · MIT License
+    </footer>
+  </div>
+
+  <div class="modal" id="preview-modal" role="dialog" aria-modal="true" aria-label="Live Demo Preview">
+    <div class="modal-shell">
+      <div class="modal-bar">
+        <strong id="modal-title">Live Preview</strong>
+        <div style="display:flex;gap:8px;">
+          <a class="btn-pill" id="modal-open-tab" href="#" target="_blank">↗ Open Fullscreen</a>
+          <button class="btn-pill" id="modal-close" type="button">✕ Close</button>
+        </div>
+      </div>
+      <iframe id="modal-iframe" title="Interactive 3D Demo Preview"></iframe>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">✓ Prompt copied to clipboard!</div>
+
+  <script>
+    // Embedded fallback ensures index.html works seamlessly via file:// AND syncs dynamically from prompts/prompts.json over HTTP.
+    const FALLBACK_PROMPTS = [
+      {
+        id: '01', slug: 'kinetic-ai-hero', demo_file: 'demos/01-kinetic-ai-hero.html',
+        category: 'Hero & Spatial UI', palette: ['#05070f', '#00f0ff', '#7c3aed', '#f43f5e'],
+        tech_stack: ['HTML5 Canvas', 'CSS 3D Perspective', 'Glassmorphism'],
+        title_en: 'Kinetic AI Neural Hero', title_ar: 'واجهة الذكاء الاصطناعي الحركية ثلاثية الأبعاد',
+        tagline_en: 'Pointer-tracked 3D glass prism floating over fluid neural ribbon waves with kinetic typography.',
+        tagline_ar: 'منشور زجاجي ثلاثي الأبعاد يتتبع المؤشر فوق موجات عصبية انسيابية مع نصوص حركية.',
+        prompt_en: 'Build a single-file Kinetic AI Hero landing section for {{BRAND_NAME}} using HTML5 Canvas neural ribbon waves and a mouse-tracked 3D glassmorphic prism.',
+        prompt_ar: 'قم ببناء صفحة هبوط سينمائية ثلاثية الأبعاد لـ {{BRAND_NAME}} بموجات عصبية على Canvas ومنشور زجاجي تفاعلي يتبع الماوس.'
+      },
+      {
+        id: '02', slug: 'isometric-saas-city', demo_file: 'demos/02-isometric-saas-city.html',
+        category: '3D Architecture & SaaS', palette: ['#070b14', '#38bdf8', '#a855f7', '#22c55e'],
+        tech_stack: ['CSS 3D Isometric', 'Data Packets', 'Live Telemetry'],
+        title_en: 'Isometric SaaS Cloud City', title_ar: 'مدينة الحوسبة السحابية الأيزومترية ثلاثية الأبعاد',
+        tagline_en: 'Interactive 3D isometric microservices city with glass server towers and traffic surge simulation.',
+        tagline_ar: 'مدينة خدمات سحابية أيزومترية ثلاثية الأبعاد بأبراج خوادم زجاجية ومحاكاة فورية لذروة الضغط.',
+        prompt_en: 'Create an interactive CSS 3D Isometric SaaS Cloud City for {{PLATFORM_NAME}} with 6 clickable server towers, animated packet lanes, and a traffic surge simulator.',
+        prompt_ar: 'أنشئ مدينة حوسبة سحابية أيزومترية ثلاثية الأبعاد لـ {{PLATFORM_NAME}} تضم 6 أبراج تفاعلية وحزم بيانات مضيئة ومحاكاة لذروة الضغط.'
+      },
+      {
+        id: '03', slug: 'luxury-product-spotlight', demo_file: 'demos/03-luxury-product-spotlight.html',
+        category: 'E-Commerce & Hardware', palette: ['#09090b', '#d4af37', '#38bdf8', '#e4e4e7'],
+        tech_stack: ['360° Drag Orbit', 'Exploded View', 'Specular Light'],
+        title_en: 'Luxury Product 3D Spotlight', title_ar: 'منصة عرض المنتجات الفاخرة ٣٦٠ درجة',
+        tagline_en: 'Studio-lit draggable 360° titanium hardware showcase with finish swatches and 3D exploded view.',
+        tagline_ar: 'منصة استوديو فاخرة لعرض منتج تقني قابل للتدوير ٣٦٠ درجة مع تغيير الخامات ووضع التفكيك ثلاثي الأبعاد.',
+        prompt_en: 'Design a Luxury 3D Product Spotlight for {{PRODUCT_NAME}} with 360° drag orbit, metallic finish swatches, studio spotlight beams, and a 5-layer 3D exploded view.',
+        prompt_ar: 'صمّم منصة عرض منتجات فاخرة ثلاثية الأبعاد لـ {{PRODUCT_NAME}} تدعم التدوير 360 درجة وتبديل الخامات ووضع التفكيك.'
+      },
+      {
+        id: '04', slug: 'arabic-editorial-magazine', demo_file: 'demos/04-arabic-editorial-magazine.html',
+        category: 'Arabic RTL & Editorial', palette: ['#0d0b09', '#d9a441', '#f5efe6', '#2563eb'],
+        tech_stack: ['RTL Typography', '3D Magazine Cover', 'Ink Themes'],
+        title_en: 'Arabic Editorial Magazine', title_ar: 'مجلة آفاق الذكاء — تجربة تحريرية عربية فاخرة',
+        tagline_en: 'High-fashion RTL Arabic editorial showcase with a 3D glass cover, pull-quotes, and ink themes.',
+        tagline_ar: 'تجربة مجلة عربية تحريرية فاخرة باتجاه RTL مع غلاف زجاجي ثلاثي الأبعاد وتبديل أنماط القراءة.',
+        prompt_en: 'Build a museum-grade Arabic RTL digital magazine ({{MAGAZINE_TITLE}}) with a 3D tilting foil cover, calligraphy wave canvas, interactive chapters, and dark/sepia/ivory ink themes.',
+        prompt_ar: 'قم ببناء مجلة رقمية عربية فاخرة باتجاه RTL بعنوان {{MAGAZINE_TITLE}} مع غلاف ثلاثي الأبعاد يميل بتتبع الماوس وأنماط قراءة متعددة.'
+      },
+      {
+        id: '05', slug: 'neural-particle-globe', demo_file: 'demos/05-neural-particle-globe.html',
+        category: '3D Data Visualization', palette: ['#030712', '#06b6d4', '#818cf8', '#f59e0b'],
+        tech_stack: ['3D Math Canvas', 'Fibonacci Sphere', 'Great-Circle Arcs'],
+        title_en: 'Neural Particle Globe', title_ar: 'كرة البيانات العصبية الجزيئية ثلاثية الأبعاد',
+        tagline_en: 'Real-time 3D Fibonacci-sphere particle globe with 650+ nodes and Cairo–Riyadh–Global data arcs.',
+        tagline_ar: 'كرة أرضية ثلاثية الأبعاد من أكثر من 650 جزيئاً ضوئياً مع أقواس بيانات حية تربط القاهرة والرياض ودبي بالعالم.',
+        prompt_en: 'Engineer a real-time 3D Neural Particle Globe for {{NETWORK_NAME}} on HTML5 Canvas with 650 Fibonacci-lattice nodes, drag orbit, zoom, and animated Cairo-Riyadh-Global traffic arcs.',
+        prompt_ar: 'برمج كرة بيانات عصبية ثلاثية الأبعاد لـ {{NETWORK_NAME}} على HTML5 Canvas بـ 650 نقطة ضوئية وأقواس اتصال حية بين القاهرة والرياض والعالم.'
+      },
+      {
+        id: '06', slug: 'interactive-bento-studio', demo_file: 'demos/06-interactive-bento-studio.html',
+        category: 'Dashboards & Bento UI', palette: ['#08090e', '#6366f1', '#10b981', '#f472b6'],
+        tech_stack: ['Bento Grid', 'Spotlight Shader', '3D Flip Tile'],
+        title_en: 'Interactive Bento Studio', title_ar: 'استوديو شبكة البينتو التفاعلية ثلاثية الأبعاد',
+        tagline_en: 'Spotlight-illuminated 3D tilt glassmorphic Bento Grid with live sparklines and AI token lab.',
+        tagline_ar: 'شبكة بينتو زجاجية ثلاثية الأبعاد بإضاءة تتبع المؤشر ورسوم بيانية حية ومختبر رموز ذكاء اصطناعي.',
+        prompt_en: 'Create an Interactive 3D Bento Grid Studio for {{STUDIO_NAME}} with spotlight border tracking, live Canvas sparkline, 3D flip metric tile, and an Arabic/English token estimator.',
+        prompt_ar: 'أنشئ استوديو شبكة بينتو ثلاثية الأبعاد لـ {{STUDIO_NAME}} بإضاءة تتبع الماوس ورسوم بيانية حية وبطاقة قابلة للقلب ومختبر حساب التوكنز.'
+      }
+    ];
+
+    let prompts = FALLBACK_PROMPTS;
+    let lang = 'en';
+    let activeCategory = 'ALL';
+
+    const grid = document.getElementById('cards-grid');
+    const brandInput = document.getElementById('brand-input');
+    const modal = document.getElementById('preview-modal');
+    const modalIframe = document.getElementById('modal-iframe');
+    const toast = document.getElementById('toast');
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function personalizePrompt(raw) {
+      const brand = brandInput.value.trim() || 'Learn AI Academy';
+      return raw
+        .replace(/\{\{BRAND_NAME\}\}/g, brand)
+        .replace(/\{\{PLATFORM_NAME\}\}/g, brand)
+        .replace(/\{\{PRODUCT_NAME\}\}/g, brand)
+        .replace(/\{\{MAGAZINE_TITLE\}\}/g, brand)
+        .replace(/\{\{NETWORK_NAME\}\}/g, brand)
+        .replace(/\{\{STUDIO_NAME\}\}/g, brand);
+    }
+
+    function renderFilters() {
+      const cats = ['ALL', ...new Set(prompts.map((p) => p.category))];
+      const fg = document.getElementById('filter-group');
+      fg.innerHTML = '';
+      cats.forEach((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `btn-pill${c === activeCategory ? ' active' : ''}`;
+        b.textContent = c === 'ALL' ? (lang === 'ar' ? `الكل (${prompts.length})` : `All (${prompts.length})`) : c;
+        b.addEventListener('click', () => {
+          activeCategory = c;
+          renderFilters();
+          renderCards();
+        });
+        fg.appendChild(b);
+      });
+    }
+
+    function renderCards() {
+      grid.innerHTML = '';
+      const filtered = activeCategory === 'ALL'
+        ? prompts
+        : prompts.filter((p) => p.category === activeCategory);
+
+      filtered.forEach((item) => {
+        const title = lang === 'ar' ? item.title_ar : item.title_en;
+        const tagline = lang === 'ar' ? item.tagline_ar : item.tagline_en;
+        const promptText = personalizePrompt(lang === 'ar' ? item.prompt_ar : item.prompt_en);
+
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-head">
+            <span class="card-num">DEMO ${item.id} · ${item.category}</span>
+            <div class="palette-dots">${item.palette.map((c) => `<span style="background:${c}"></span>`).join('')}</div>
+          </div>
+          <h2>${title}</h2>
+          <p class="tagline">${tagline}</p>
+          <div class="tags">${item.tech_stack.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+          <div class="prompt-preview">${promptText}</div>
+          <div class="card-actions">
+            <button class="btn-action primary copy-btn" type="button">${lang === 'ar' ? '📋 نسخ البرومبت' : '📋 Copy Prompt'}</button>
+            <button class="btn-action preview-btn" type="button">${lang === 'ar' ? '👁 معاينة حية' : '👁 Live Preview'}</button>
+            <a class="btn-action" href="${item.demo_file}" target="_blank" title="Open Fullscreen">↗</a>
+          </div>
+        `;
+
+        card.querySelector('.copy-btn').addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(promptText);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = promptText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast(lang === 'ar' ? '✓ تم نسخ البرومبت بنجاح!' : '✓ Prompt copied to clipboard!');
+        });
+
+        card.querySelector('.preview-btn').addEventListener('click', () => {
+          document.getElementById('modal-title').textContent = `${item.id} · ${title}`;
+          document.getElementById('modal-open-tab').href = item.demo_file;
+          modalIframe.src = item.demo_file;
+          modal.classList.add('open');
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function setLang(next) {
+      lang = next;
+      document.documentElement.lang = next;
+      document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-lang-en').classList.toggle('active', next === 'en');
+      document.getElementById('btn-lang-ar').classList.toggle('active', next === 'ar');
+      if (next === 'ar') {
+        document.getElementById('hero-badge').textContent = '٦ تجارب ثلاثية الأبعاد تفاعلية · خزنة برومبتات عربية وإنجليزية';
+        document.getElementById('hero-heading').innerHTML = 'انسخ برومبتاً واحداً.<br />وأطلق <span>تجربة ويب 3D</span> سينمائية.';
+        document.getElementById('hero-sub').textContent = 'استعرض ٦ تجارب ويب تفاعلية جاهزة للتشغيل الفوري بدون مكتبات ثقيلة، خصّص اسم علامتك التجارية، وانسخ البرومبت بالعربية أو الإنجليزية.';
+        document.getElementById('brand-lbl').textContent = 'تخصيص اسم العلامة:';
+      } else {
+        document.getElementById('hero-badge').textContent = '6 RUNNABLE 3D EXPERIENCES · BILINGUAL AR/EN PROMPT VAULT';
+        document.getElementById('hero-heading').innerHTML = 'Copy One Prompt.<br />Ship <span>Cinematic 3D Web</span> Craft.';
+        document.getElementById('hero-sub').textContent = 'Explore 6 zero-dependency interactive 3D, glassmorphic, and kinetic HTML experiences. Preview live, inject your brand name, and copy battle-tested prompts in English or Arabic.';
+        document.getElementById('brand-lbl').textContent = 'Brand Injection:';
+      }
+      renderFilters();
+      renderCards();
+    }
+
+    document.getElementById('btn-lang-en').addEventListener('click', () => setLang('en'));
+    document.getElementById('btn-lang-ar').addEventListener('click', () => setLang('ar'));
+    brandInput.addEventListener('input', renderCards);
+    document.getElementById('modal-close').addEventListener('click', () => {
+      modal.classList.remove('open');
+      modalIframe.src = 'about:blank';
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('open');
+        modalIframe.src = 'about:blank';
+      }
+    });
+
+    // Dynamically load canonical prompts/prompts.json when served over HTTP
+    fetch('./prompts/prompts.json')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.prompts) && data.prompts.length) {
+          prompts = data.prompts;
+          renderFilters();
+          renderCards();
+        }
+      })
+      .catch(() => {});
+
+    renderFilters();
+    renderCards();
+
+    // Subtle animated starfield canvas
+    const sf = document.getElementById('starfield');
+    const sctx = sf.getContext('2d');
+    const stars = Array.from({ length: 90 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.4 + 0.3,
+      s: Math.random() * 0.25 + 0.08
+    }));
+    function resizeSF() { sf.width = window.innerWidth; sf.height = window.innerHeight; }
+    window.addEventListener('resize', resizeSF);
+    resizeSF();
+    (function drawStars() {
+      sctx.clearRect(0, 0, sf.width, sf.height);
+      stars.forEach((st) => {
+        st.y -= st.s;
+        if (st.y < 0) { st.y = sf.height; st.x = Math.random() * sf.width; }
+        sctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
+        sctx.beginPath();
+        sctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        sctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    })();
+  </script>
+</body>
+</html>
